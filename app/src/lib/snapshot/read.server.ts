@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { renderMarkdown } from '$lib/render/markdown';
 import { stripLeadingTitle } from '$lib/render/stripTitle';
+import { isSafeSlug } from './guards';
 import type { PostJson, PostSummary, ProfileJson, SnapshotIndex } from './types';
 
 /**
@@ -37,7 +38,7 @@ export function readSnapshotIndex(): Promise<SnapshotIndex> {
 }
 
 export async function readSnapshotPost(slug: string): Promise<PostJson | undefined> {
-	if (!/^[\w.-]+$/.test(slug)) return undefined;
+	if (!isSafeSlug(slug)) return undefined;
 	let raw: RawPost;
 	try {
 		raw = JSON.parse(await readFile(join(OUT_DIR, 'posts', `${slug}.json`), 'utf-8')) as RawPost;
