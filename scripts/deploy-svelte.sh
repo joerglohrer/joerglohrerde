@@ -117,10 +117,11 @@ done
 
 # __HTML_LANG__-Platzhalter pro detail-HTML aus dem snapshot-JSON ableiten:
 # /<slug>/index.html → snapshot/output/posts/<slug>.json → .lang
-# Alle anderen HTMLs (index, archiv/, impressum/, tag/) bekommen den
-# default 'de' — die SPA setzt activeLocale clientseitig nach.
+# Alle anderen HTMLs (index, archiv/, impressum/, tag/ und der SPA-fallback
+# 200.html) bekommen den default 'de' — die SPA setzt activeLocale
+# clientseitig nach.
 echo "Patche __HTML_LANG__ pro HTML aus snapshot/output …"
-find "$BUILD_DIR" -type f -name "index.html" -print0 | while IFS= read -r -d '' html_file; do
+find "$BUILD_DIR" -type f -name "*.html" -print0 | while IFS= read -r -d '' html_file; do
   rel="${html_file#$BUILD_DIR/}"
   slug="${rel%/index.html}"
   lang_file="$SNAPSHOT_DIR/posts/${slug}.json"
