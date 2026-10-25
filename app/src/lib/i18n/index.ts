@@ -35,7 +35,10 @@ export const t: Readable<Translate> = derived(
 );
 
 let initialized = false;
-/** Einmal pro app-start: locale aus localStorage/navigator uebernehmen. */
+/**
+ * Einmal pro app-start: locale aus localStorage/navigator uebernehmen.
+ * Wird vom layout in `onMount` gerufen, also nach der hydration (siehe dort).
+ */
 export function initI18n(): void {
 	if (initialized) return;
 	initialized = true;
