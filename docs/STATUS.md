@@ -126,6 +126,28 @@ Nach Priorität:
 
 ## Erledigt (chronologisch seit 2026-04-15)
 
+- ✅ **Ultrareview-Nachlese (2026-10-25)** — Branch `fix-ultrareview`, zehn
+  Befunde des Cloud-Reviews auf `main` umgesetzt:
+  - Prerender robust gegen Nostr-Daten: Slug-Guard prüft nur noch auf
+    Pfad-Ausbruch statt ASCII-Allowlist (`isSafeSlug`), Tags mit `/ ? # %`
+    bekommen keine prerenderte Seite mehr (`isPrerenderableTag`), beides
+    in `app/src/lib/snapshot/guards.ts` mit Tests. Vorher hätte ein
+    einziger Umlaut-Slug oder ein Tag wie „AI/ML“ den Build abgebrochen.
+  - Snapshot-Quorum zählt nur Relays, die kind:30023 oder kind:5 liefern;
+    ein Relay mit bloßem Profil (kind:0) hält das Quorum nicht mehr.
+  - Live-Abgleich (`app/src/lib/nostr/live.ts`) wendet NIP-09-Löschungen
+    an, nimmt live-only Posts nur auf, wenn sie jünger als `generated_at`
+    des Snapshots sind, und läuft jetzt auch auf den Tag-Seiten. Die
+    Detailseite holt unbekannte Slugs im Browser direkt vom Relay und
+    rendert sie client-seitig (`livePost.ts`, lazy Chunk) — ein frisch
+    publizierter Post ist damit auch vor dem nächsten Deploy erreichbar.
+  - Locale wird erst in `onMount` gesetzt; vorher hydrierte die EN-Liste
+    gegen das DE-Markup (`hydration_attribute_changed`, falsche Cover).
+    E2E-Test `tests/e2e/locale.test.ts` deckt das ab.
+  - Kleinkram: `200.html` bekommt jetzt den `__HTML_LANG__`-Patch,
+    `SocialIcons` nutzt `--surface` statt des gelöschten `--code-bg`,
+    `predev`/`prebuild` räumen ein altes `app/static/snapshot-data/` weg.
+
 - ✅ **Review, Performance und Styling (2026-10-13)** — Branch
   `review-perf-style`:
   - Alle Seiten prerendert (Start, Archiv, Tag, Impressum, Post); Snapshot

@@ -228,10 +228,24 @@ cd publish && deno task test                           # tests
   `cd snapshot && deno task snapshot` auszuführen, scheitert mit
   ENOENT auf `index.json`. Seit 2026-10-13 werden auch Start-, Archiv-
   und Tag-Seiten aus dem Snapshot prerendert (`index.json` enthält
-  dafür Profil, Summary, Cover, Tags). Detailseiten rendern
-  ausschließlich aus dem Snapshot; die Listen gleichen sich nach dem
-  Laden einmal live mit den Relays ab, ein frischer Post erscheint also
-  in den Listen sofort, als eigene Seite erst nach dem nächsten Deploy.
+  dafür Profil, Summary, Cover, Tags). Die Listen (Start, Archiv, Tag)
+  gleichen sich nach dem Laden einmal live mit den Relays ab, inklusive
+  NIP-09-Löschungen; live-only Posts zählen nur, wenn sie jünger als
+  `generated_at` des Snapshots sind. Kennt der Snapshot einen Slug
+  nicht, holt die Detailseite den Post im Browser direkt vom Relay und
+  rendert ihn client-seitig (`app/src/lib/nostr/livePost.ts`, eigener
+  Chunk). Ein frischer Post ist also sofort erreichbar, SEO-tauglich
+  prerendert aber erst nach dem nächsten Deploy.
+- **Altes `app/static/snapshot-data/` stört:** bis 2026-10 kopierte das
+  Deploy-Skript die Snapshot-JSONs dorthin. Liegt der Ordner noch im
+  Checkout, gewinnt er gegen die prerenderte Route und die Post-Seiten
+  bleiben leer. `npm run dev`/`build` räumen ihn per `predev`/`prebuild`
+  (`app/scripts/clean-static-snapshot.js`) automatisch weg.
+- **Slugs und Tags sind Fremddaten:** `isSafeSlug`/`isPrerenderableTag`
+  in `app/src/lib/snapshot/guards.ts` entscheiden, was in den Prerender
+  darf. Ein Tag mit `/`, `?`, `#` oder `%` bekommt keine eigene Seite
+  (SvelteKit encodiert `entries` nicht), ist über den SPA-Fallback aber
+  weiterhin erreichbar.
 - **SPA-Fallback heißt `200.html`:** `index.html` ist die prerenderte
   Startseite. `.htaccess` schickt unbekannte Pfade auf `200.html`;
   fehlende Dateien unter `/_app/` und `/snapshot-data/` sind echte 404s.
