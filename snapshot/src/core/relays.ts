@@ -89,13 +89,19 @@ export interface FetchEventsResult {
   responded: string[]
   queried: string[]
   /**
-   * Relays, die tatsaechlich mindestens ein event geliefert haben.
-   * Getrennt von `responded`, weil der fetcher bei timeout mit leerem
-   * array resolved — "hat geantwortet" heisst also nur "hat nicht
-   * geworfen" und ist als gesundheitsmass wertlos.
+   * Relays, die tatsaechlich mindestens einen post (kind:30023) oder eine
+   * loeschung (kind:5) geliefert haben. Getrennt von `responded`, weil der
+   * fetcher bei timeout mit leerem array resolved — "hat geantwortet"
+   * heisst also nur "hat nicht geworfen" und ist als gesundheitsmass
+   * wertlos. Ein relay, das nur das profil (kind:0) kennt, zaehlt ebenfalls
+   * nicht: es bestaetigt nichts ueber den post-bestand und wuerde das
+   * quorum (MIN_RELAYS_WITH_EVENTS) sonst still aushoehlen.
    */
   withEvents: string[]
 }
+
+/** Event-kinds, die ein relay als quelle fuer das quorum qualifizieren. */
+const QUORUM_KINDS: ReadonlySet<number> = new Set([30023, 5])
 
 export type EventFetcher = (relay: string, pubkey: string) => Promise<SignedEvent[]>
 
@@ -139,7 +145,9 @@ export async function fetchEvents(
   return {
     events,
     responded: results.filter((r) => r.ok).map((r) => r.url),
-    withEvents: results.filter((r) => r.events.length > 0).map((r) => r.url),
+    withEvents: results
+      .filter((r) => r.events.some((ev) => QUORUM_KINDS.has(ev.kind)))
+      .map((r) => r.url),
     queried: relays,
   }
 }
