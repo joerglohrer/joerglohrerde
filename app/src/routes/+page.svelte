@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { PostSummary } from '$lib/snapshot/types';
-	import { fetchLivePosts, mergePosts } from '$lib/nostr/live';
+	import { startLiveMerge } from '$lib/nostr/live';
 	import PostCard from '$lib/components/PostCard.svelte';
 	import SocialIcons from '$lib/components/SocialIcons.svelte';
 	import { t, activeLocale } from '$lib/i18n';
@@ -15,22 +15,12 @@
 	const DESCRIPTION = 'Blog von Jörg Lohrer – Bildung, Religion, offene Bildungsressourcen und Nostr.';
 
 	// Snapshot sofort rendern, danach einmal live gegen die relays abgleichen
-	// (neuer post seit dem letzten deploy). Aendert sich nichts, bleibt die
-	// vorgerenderte liste unangetastet.
+	// (neuer post oder loeschung seit dem letzten deploy). Aendert sich
+	// nichts, bleibt die vorgerenderte liste unangetastet.
 	let livePosts: PostSummary[] | null = $state(null);
 	const posts = $derived(livePosts ?? data.posts);
 
-	onMount(() => {
-		let cancelled = false;
-		fetchLivePosts().then((live) => {
-			if (cancelled) return;
-			const merged = mergePosts(data.posts, live);
-			if (merged) livePosts = merged;
-		});
-		return () => {
-			cancelled = true;
-		};
-	});
+	onMount(() => startLiveMerge(data.posts, data.generated_at, (merged) => (livePosts = merged)));
 
 	const profile = $derived(data.profile);
 	const displayName = $derived(profile?.display_name ?? profile?.name ?? 'Jörg Lohrer');

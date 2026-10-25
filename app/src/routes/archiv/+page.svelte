@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { PostSummary } from '$lib/snapshot/types';
-	import { fetchLivePosts, mergePosts } from '$lib/nostr/live';
+	import { startLiveMerge } from '$lib/nostr/live';
 	import PostCard from '$lib/components/PostCard.svelte';
 	import { t, activeLocale } from '$lib/i18n';
 
@@ -10,17 +10,7 @@
 	let livePosts: PostSummary[] | null = $state(null);
 	const posts = $derived(livePosts ?? data.posts);
 
-	onMount(() => {
-		let cancelled = false;
-		fetchLivePosts().then((live) => {
-			if (cancelled) return;
-			const merged = mergePosts(data.posts, live);
-			if (merged) livePosts = merged;
-		});
-		return () => {
-			cancelled = true;
-		};
-	});
+	onMount(() => startLiveMerge(data.posts, data.generated_at, (merged) => (livePosts = merged)));
 
 	const filtered = $derived(posts.filter((p) => p.lang === $activeLocale));
 

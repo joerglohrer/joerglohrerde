@@ -1,9 +1,22 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import type { PostSummary } from '$lib/snapshot/types';
+	import { startLiveMerge } from '$lib/nostr/live';
 	import PostCard from '$lib/components/PostCard.svelte';
 	import { t } from '$lib/i18n';
+	import { hasTag } from '$lib/snapshot/guards';
 
 	let { data } = $props();
 	const tagName = $derived(data.tagName);
+
+	// Wie start und archiv: snapshot zuerst, dann live-abgleich — sonst fehlt
+	// ein frisch publizierter post genau hier bis zum naechsten deploy.
+	let livePosts: PostSummary[] | null = $state(null);
+	const posts = $derived(livePosts ?? data.posts);
+
+	onMount(() =>
+		startLiveMerge(data.posts, data.generated_at, (merged) => (livePosts = merged), hasTag(data.tagName))
+	);
 </script>
 
 <svelte:head>
@@ -15,11 +28,11 @@
 
 <h1 class="tag-title">#{tagName}</h1>
 
-{#if data.posts.length === 0}
+{#if posts.length === 0}
 	<p class="status">{$t('tag.empty', { tag: tagName })}</p>
 {/if}
 
-{#each data.posts as post (post.slug)}
+{#each posts as post (post.slug)}
 	<PostCard {post} />
 {/each}
 

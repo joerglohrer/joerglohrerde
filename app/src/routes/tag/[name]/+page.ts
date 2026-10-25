@@ -1,4 +1,5 @@
 import { loadSnapshotIndex } from '$lib/snapshot/client';
+import { hasTag } from '$lib/snapshot/guards';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params, fetch }) => {
@@ -9,7 +10,6 @@ export const load: PageLoad = async ({ params, fetch }) => {
 		tagName = params.name;
 	}
 	const index = await loadSnapshotIndex(fetch);
-	const norm = tagName.toLowerCase();
-	const posts = index.posts.filter((p) => p.tags.some((t) => t.toLowerCase() === norm));
-	return { tagName, posts };
+	const posts = index.posts.filter(hasTag(tagName));
+	return { tagName, posts, generated_at: index.generated_at };
 };
