@@ -95,6 +95,33 @@ export async function loadPostList(
   });
 }
 
+/** Ein kind:30023-Post des Autors per d-Tag (neueste Version), null wenn unbekannt. */
+export async function loadPost(
+  dtag: string,
+  hardTimeoutMs?: number
+): Promise<NostrEvent | null> {
+  const relays = get(readRelays);
+  const events = await collectEvents(
+    relays,
+    { kinds: [30023], authors: [AUTHOR_PUBKEY_HEX], '#d': [dtag] },
+    { hardTimeoutMs }
+  );
+  return dedupByDtag(events).find((ev) => ev.tags.some((t) => t[0] === 'd' && t[1] === dtag)) ?? null;
+}
+
+/**
+ * NIP-09-Loeschungen (kind:5) des Autors. Die Auswertung (welche
+ * `a`-Koordinaten betroffen sind) macht `deletionsFromEvents` in live.ts.
+ */
+export async function loadDeletions(hardTimeoutMs?: number): Promise<NostrEvent[]> {
+  const relays = get(readRelays);
+  return collectEvents(
+    relays,
+    { kinds: [5], authors: [AUTHOR_PUBKEY_HEX], limit: 500 },
+    { hardTimeoutMs }
+  );
+}
+
 /**
  * Profil-Event kind:0 (neueste Version).
  * Default: Autoren-Pubkey der SPA. Optional: beliebiger Pubkey für

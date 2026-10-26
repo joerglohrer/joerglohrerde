@@ -93,9 +93,11 @@ auszuführen, scheitert mit `ENOENT snapshot/output/index.json`.
 
 Der SPA-Fallback für unbekannte Pfade heißt `200.html` (nicht
 `index.html`, das ist die prerenderte Startseite); `.htaccess` leitet
-dorthin. Start- und Archivseite gleichen die Liste nach dem Laden einmal
-live mit den Relays ab (`app/src/lib/nostr/live.ts`), damit ein frisch
-publizierter Post auch vor dem nächsten Deploy erscheint.
+dorthin. Start-, Archiv- und Tag-Seite gleichen die Liste nach dem Laden
+einmal live mit den Relays ab (`app/src/lib/nostr/live.ts`, mit NIP-09-
+Löschungen), und die Detailseite holt einen dem Snapshot unbekannten Slug
+im Browser direkt vom Relay (`livePost.ts`). Ein frisch publizierter Post
+ist damit auch vor dem nächsten Deploy erreichbar.
 
 ### 6. Publish-Pipeline erwartet `content/posts/<lang>/<slug>/`
 

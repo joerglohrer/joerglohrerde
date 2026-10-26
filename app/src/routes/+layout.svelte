@@ -1,10 +1,15 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { initI18n, t } from '$lib/i18n';
 	import LanguageSwitcher from '$lib/components/LanguageSwitcher.svelte';
 	import CcZeroBadge from '$lib/components/CcZeroBadge.svelte';
 
-	initI18n();
+	// Erst nach dem mount: die seiten sind mit locale 'de' prerendert, und
+	// wuerde die locale schon waehrend der hydration umspringen, hydrierte
+	// z.B. die EN-liste gegen das DE-markup (bilder/attribute bleiben falsch
+	// oder die seite wird komplett neu gemountet und flackert).
+	onMount(initI18n);
 
 	let { children } = $props();
 

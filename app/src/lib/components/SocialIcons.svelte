@@ -98,7 +98,7 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;
-		background: var(--code-bg);
+		background: var(--surface);
 		color: var(--muted);
 		transition:
 			color 140ms,
@@ -108,7 +108,7 @@
 	.social a:hover,
 	.social a:focus-visible {
 		color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 15%, var(--code-bg));
+		background: color-mix(in srgb, var(--accent) 15%, var(--surface));
 		transform: translateY(-1px);
 	}
 	.social svg {

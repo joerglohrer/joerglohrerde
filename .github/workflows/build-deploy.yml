@@ -89,7 +89,7 @@ jobs:
 
       - name: Patch __HTML_LANG__ pro detail-HTML
         run: |
-          find app/build -type f -name "index.html" -print0 | while IFS= read -r -d '' html; do
+          find app/build -type f -name "*.html" -print0 | while IFS= read -r -d '' html; do
             rel="${html#app/build/}"
             slug="${rel%/index.html}"
             lang_file="snapshot/output/posts/${slug}.json"

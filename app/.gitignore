@@ -26,5 +26,5 @@ vite.config.ts.timestamp-*
 *.log
 test-results/
 
-# Snapshot-data wird vor dem build aus snapshot/output/ reinkopiert
+# Altlast: bis 2026-10 lagen hier snapshot-JSONs; scripts/clean-static-snapshot.js raeumt auf
 static/snapshot-data/
