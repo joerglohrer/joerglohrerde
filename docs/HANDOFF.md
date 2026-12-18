@@ -42,7 +42,7 @@ sind optionale Verbesserungen.
 5. Commit + `git push origin main` — fertig.
 
 **Was automatisch passiert:**
-- Forgejo-Push-Mirror synct nach GitHub.
+- Kein automatischer Mirror mehr (neue Forgejo-Instanz seit 2026-12-10): `./scripts/push-beide.sh` pusht erst nach Forgejo, dann nach GitHub.
 - GitHub Actions triggert auf `content/posts/**`-Änderung.
 - Workflow läuft diff-modus: nur geänderte/neue Posts werden publiziert.
 - Pipeline hasht lokale Bilder → Upload auf beide Blossom-Server → URLs

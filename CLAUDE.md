@@ -65,12 +65,20 @@ einfachen Anführungszeichen:
 git add 'app/src/routes/[...slug]/+page.svelte'
 ```
 
-### 3. Forgejo → GitHub Push-Mirror
+### 3. Doppelpush: erst Forgejo, dann GitHub
 
-`git push` landet zuerst auf Forgejo (`forgejo.joerglohrer.synology.me`).
-Der Forgejo-Mirror synct dann zu GitHub (typisch 30–90 s). Die GitHub-
-Action (Publish-Pipeline) läuft erst nach dem Mirror. Wer direkt nach
-`git push` `gh run list` aufruft, sieht evtl. noch keinen neuen Run.
+Forgejo ist die führende Quelle, GitHub der Spiegel. Seit dem Umzug auf die
+neue Forgejo-Instanz (2026-12-10, `ssh://git@192.168.178.228:2222/`, nur
+Heimnetz) spiegelt Forgejo **nicht mehr selbst** nach GitHub; die Instanz
+greift bewusst nicht nach außen. Vorläufig geht deshalb jeder Stand von der
+Arbeitskopie aus an beide:
+
+```sh
+./scripts/push-beide.sh        # erst forgejo, bei Erfolg GitHub
+```
+
+Nie nur nach GitHub pushen. Die GitHub-Action (Publish-Pipeline) läuft
+erst, wenn der Stand auf GitHub angekommen ist.
 
 ### 4. Deno-Path-Konventionen
 

@@ -147,9 +147,9 @@ nak req -k 30023 -a 4fa5d1c413e2b45e10d40bf3562ab701a5331206e359c90baae0e99bfd6c
    Permissions in Amber auf „Allow + Always" für `get_public_key` und
    `sign_event` gesetzt werden.
 
-6. **Forgejo→GitHub Push-Mirror:** `git push` geht nach Forgejo, die
-   Action läuft auf GitHub (nachdem Forgejo gespiegelt hat). Push → Mirror →
-   Action braucht typisch 1–2 Minuten.
+6. **Doppelpush statt Mirror:** Forgejo spiegelt seit 2026-12-10 nicht mehr
+   selbst nach GitHub. `./scripts/push-beide.sh` pusht erst nach Forgejo,
+   dann nach GitHub; die Action läuft auf GitHub, sobald der Stand dort ist.
 
 7. **i18n + activeLocale:** `$t('key')` bzw. `$t('key', { name: wert })`
    in Templates, `get(t)('key')` in imperativem Script-Code. Kein
